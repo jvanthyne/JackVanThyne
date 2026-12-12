@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>works</title>
+<style>
+:root{--bg:#ddd;--fg:#000;--link:#0000ee;--gap:6px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 "Times New Roman",Times,serif;text-transform:lowercase}
+a,.lnk{color:var(--link);text-decoration:underline}
+header{padding:14px var(--gap) 18px;display:flex;justify-content:space-between}
+#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap);padding:0 var(--gap) 40px}
+@media(min-width:700px){#grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){#grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1600px){#grid{grid-template-columns:repeat(5,1fr)}}
+.card{cursor:pointer;display:block;text-decoration:none}
+.sq{aspect-ratio:1;overflow:hidden;background:#0001}
+.sq img,.sq video,.main img,.main video,.th img,.th video{width:100%;height:100%;object-fit:cover;display:block}
+img,video{filter:grayscale(1)}
+.sq,.th{position:relative}
+.sq::after,.th::after{content:"";position:absolute;inset:0;background:#3355ff;mix-blend-mode:multiply;opacity:0;transition:opacity .25s;pointer-events:none}
+.card:hover .sq::after,.th:hover::after,.th.on::after{opacity:.75}
+.name{padding:6px 2px 14px;color:var(--link);text-decoration:underline}
+#modal{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:10;padding:14px var(--gap) 40px}
+#modal.open{display:block}
+.bar{display:flex;justify-content:space-between;margin-bottom:14px}
+.bar button{font:inherit;text-transform:lowercase;background:none;border:0;color:var(--link);text-decoration:underline;cursor:pointer;padding:0 8px}
+.bar .nav{display:flex;gap:18px}
+.layout{display:grid;grid-template-columns:3fr 2fr;gap:var(--gap);align-items:start}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+.main{aspect-ratio:1;overflow:hidden;background:#0001;position:relative;container-type:inline-size}
+#stage{position:absolute;inset:0}
+.arrows{display:flex;gap:18px;margin-top:6px}
+.arrows button{font:inherit;background:none;border:0;color:var(--link);cursor:pointer;padding:0 8px 0 0;font-size:22px;line-height:1}
+.thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.th{aspect-ratio:1;overflow:hidden;cursor:pointer}
+.gray{filter:grayscale(1)}
+#desc{max-width:62ch;margin-top:18px}
+#desc h2{font-size:16px;font-weight:400;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header><span><a href="#" onclick="return false">works</a></span><span></span></header>
+<main id="grid"></main>
+
+<div id="modal">
+  <div class="bar"><span id="mt"></span><span class="nav"><button id="close">close</button></span></div>
+  <div class="layout"><div><div class="main"><div id="stage"></div></div><div class="arrows"><button id="prev">&lt;</button><button id="next">&gt;</button></div></div><div class="thumbs" id="thumbs"></div></div>
+  <div id="desc"></div>
+</div>
+
+<script>
+const P=[
+["steampavilion","steampavilion","An experimental pavilion designed for my sophomore landscape studio final at UC Berkeley. The prompt was to design an elemental space; this one is an experience of fog and steam. Operable clerestory windows open to admit fog, while a wood stove generates steam within, making the pavilion a kind of sauna. The interior is built from reclaimed redwood, salvaged from free Craigslist listings around the Bay Area. I deconstructed a deck, a shed, and a fence, then processed the lumber on a budget table saw and planer. The process took far longer than expected, and the exterior siding was left unfinished because I moved to Copenhagen the next day. The pavilion stood as a temporary installation in the UC Berkeley Botanical Garden."],
+["totgatipavilion","totgatipavilion","Built in two phases as a fictional representation of an album, The Digital Blue. The pavilion is a metaphor for the internet and was designed to make the visitor feel trapped while offering a new perspective. Visitors must crawl in, and once inside they have only a framed view of the sky. From the outside, occupants are perceived only as legs. Following the two phases of construction, a live performance of the album took place in the space. The pavilion is built entirely from reclaimed wood from a fence taken down in the Berkeley Hills."],
+["cedchair","cedchair","First-place winner of the CED chair design competition. After roughly two months of model-making, the design settled on a modular form inspired by the forms of Sea Ranch, the housing community in Northern California, and by the brutalist materials and functions of the CED building, answering both halves of the prompt. The full-scale piece is held in the UC Berkeley College of Environmental Design library. It is built from vertically laminated plywood: each layer was cut individually on a 3-axis CNC, then laminated together. The four resulting pieces are free to be oriented in any position."],
+["plywoodgridtable","plywoodgridtable","Built for a dinner club from scrap half-inch plywood. A grid structure on the underside provides strength, and sawhorse legs make the table portable."],
+["redwoodstool","redwoodstool","Made from offcut redwood logs I collected from the UC campus following preventative storm maintenance. I milled the logs into the largest stock possible, then used the shorter lengths to create a full-sized bench. Almost none of the tree's original form remains, yet the gridded construction is meant to reveal the stages of growth. The piece was entered in an art gallery exhibition for Bare Magazine Berkeley, where it won first place."],
+["bayviewbench","bayviewbench","One of eight pieces in a guerrilla furniture series on the UC Berkeley campus, built from found materials. This bench sat in the hills above campus, overlooking Oakland and the San Francisco skyline. It was made from old concrete forms that had been used to build the stairs up the hillside. I built it in my garage, and a few friends helped me carry it up the two-mile trail to the site. It was anchored to a fallen eucalyptus stump and was soon removed and replaced with a very industrial steel bench.\n\nThe zine documenting the series covers how each piece was built, with what materials, and for what intended use. Some of the pieces have since been removed by campus authorities."],
+["grasshopper","grasshopper","One of eight pieces in a guerrilla furniture series on the UC Berkeley campus, built from found materials. This piece spans a large concrete pipe bridge over Strawberry Creek, one of the quietest and most natural places on campus. It is designed for lying back to look up at the trees and listen to the creek. Like many of the other pieces, it is made from materials found on site and installed by friction fit.\n\nThe zine documenting the series covers how each piece was built, with what materials, and for what intended use. Some of the pieces have since been removed by campus authorities."],
+["gridlight","gridlight","One of my first lighting projects, made from queen bed frame stringers and strip lighting, all from scraps I had found. The piece tests a simple half-lap joint to form a grid structure."],
+["submergeddock","submergeddock","Designed and built in collaboration with Django Keys while living in Copenhagen. I wanted a graceful way to enter the water on hot summer days, or to cold plunge after a sauna. The dock is made from reclaimed decking from a boat dock. Depending on the tide, it sits either slightly submerged or just above the waterline, and it is held in place by large rocks. The low-profile design integrates the body with the water."],
+["grattoledge01","grattoledge01","The first build in an eight-piece guerrilla furniture series on the UC Berkeley campus. The premise for the series was to activate underutilized space, using found materials to make something from what was already there. This piece sits outside the Actuarial Building. The form straddles a retaining wall and is held in place by friction fit. The wall supports the platform, and a tree growing alongside it serves as a backrest. The lumber came from a dumpster less than 100 feet away.\n\nI documented the full series in a zine covering how each piece was built, with what materials, and for what intended use. Some of the pieces have since been removed by campus authorities."],
+["cphchair","cphchair","My final project for a furniture design study abroad program in Copenhagen, Denmark. The challenge was to design a folding chair from a single sheet of plywood. I chose to take advantage of plywood's end grain and to apply fine carpentry techniques usually reserved for hardwoods. Dovetail joints connect the stringers to the frame, with no screws or glue. The form draws on traditional Danish furniture design, particularly the work of Poul Kjaerholm."],
+["circlestage","circlestage","Built for the Surfrider Foundation for live music events. A very large circular platform raised about four feet off the ground, it can support a full band and several dancers."],
+["tgifpine","tgifpine","Two pieces from the same four-piece, TGIF-funded set of furniture made from fallen campus trees. These benches were made from a fallen pine on the north side of campus. The trunk had already been cut into 3-foot lengths, so I milled it into large cubic forms. Because pine is less rot-resistant than redwood, I developed a custom dovetail detail on the legs to guard against rot. Both benches are installed on the north side of campus, near where the material was sourced."],
+["bilboardsauna","bilboardsauna","A temporary installation in the backyard of my Berkeley apartment, which lasted only one day, as my landlord was not a fan. Salvaged billboards enclose the space to hold in moisture and steam, supported by a wood frame, with a large wood stove inside providing heat and steam. The intent is for the structure to be easily dismantled and moved, allowing for mobile use at other sites."],
+["grattoledge02","grattoledge02","One of eight pieces in a guerrilla furniture series on the UC Berkeley campus, built from found materials in underutilized space. This piece sits on the north side of campus, atop a small, dilapidated brick wall that was buried in vines when I found it. People in the area were already sitting on the ground or on stumps, so I built a custom piece to straddle the wall, held in place by friction fit. The wood was left over from a construction job and had been used to support a fence less than 100 feet away.\n\nThe zine documenting the series covers how each piece was built, with what materials, and for what intended use. Some of the pieces have since been removed by campus authorities."],
+["grandfatherclockjanedoe","grandfatherclockjanedoe","This project is grandfathered into the universe, always remembered. Titled Jane Doe. Courtesy of Brenda, with very special thanks to Danny."],
+["timemachine","timemachine","An installation for TimeMachineCo, set within a geodesic dome. Visitors could log memories inside the space, which were later rebuilt and relayed back to them. The project explores memory, time, and space, connecting memories to the places and moments in which they occur."],
+["tgifredwood","tgifredwood","Two pieces from a four-piece set funded by a grant from the UC Berkeley Green Initiative Fund (TGIF). I applied for the grant to build furniture for campus from fallen trees, the product of preventative tree removal and storm damage. Through a contact on the facilities team, I collected fallen trees by truck and brought them to the UC Berkeley Wood Lab, a research lab focused on wood construction and architectural techniques, where I worked under Paul Maycort.\n\nThis pair of benches was milled from a fallen redwood from the creek area of campus and resolved as a split, two-part bench. Both were installed on campus at the site where the material was sourced."]
+];
+
+P.forEach(p=>p[1]=p[0]); // titles = folder names, no spaces
+
+const EXT=["jpg","jpeg","png","webp","gif","avif","mp4","webm","mov","m4v","JPG","JPEG","PNG","MP4","MOV","Jpg","Png","Mp4","Mov"];
+const VID=/\.(mp4|webm|mov|m4v)$/i;
+const cache={},known={};let M=null;
+const src=(k,n,e)=>`${k}-web/${k}${n}.${e}`;
+
+// existence check: cheap HEAD request, falls back to loading the file if HEAD is blocked
+function probe(url){return fetch(url,{method:"HEAD"}).then(x=>x.ok).catch(()=>new Promise(res=>{
+  if(VID.test(url)){const v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>res(true);v.onerror=()=>res(false);v.src=url}
+  else{const i=new Image();i.onload=()=>res(true);i.onerror=()=>res(false);i.src=url}}))}
+async function findOne(k,n){
+  const t=e=>probe(src(k,n,e)).then(ok=>ok?e:null);
+  if(known[k]){const e=await t(known[k]);if(e)return src(k,n,e)}
+  const r=await Promise.all(EXT.filter(e=>e!==known[k]).map(t));
+  const e=r.find(Boolean);
+  if(e){known[k]=e;return src(k,n,e)}
+  return null;
+}
+function media(url,cls){
+  let el;
+  if(VID.test(url)){el=document.createElement("video");el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;el.setAttribute("muted","");el.src=url;el.play().catch(()=>{})}
+  else{el=document.createElement("img");el.src=url;el.alt=""}
+  if(cls)el.className=cls;return el;
+}
+async function files(k){
+  if(cache[k])return cache[k];
+  if(M&&M[k])return cache[k]=M[k];
+  const out=[];let miss=0;
+  for(let n=1;n<=60&&miss<4;n++){const f=await findOne(k,n);if(f){out.push(f);miss=0}else miss++}
+  return cache[k]=out;
+}
+
+const $=id=>document.getElementById(id);
+const grid=$("grid");
+let list=[],idx=0;
+
+async function init(){
+  try{const r=await fetch("manifest.json");if(r.ok)M=await r.json()}catch(e){}
+  const cards=P.map(([k,label],i)=>{
+    const a=document.createElement("a");a.className="card";a.onclick=()=>openP(i);
+    a.innerHTML=`<div class="sq"></div><div class="name">${label}</div>`;
+    grid.appendChild(a);return[a,k];
+  });
+  const h=location.hash.slice(1),hi=P.findIndex(p=>p[0]===h);
+  if(hi>=0){history.replaceState(null,"",location.pathname);openP(hi)}
+  let q=0;
+  await Promise.all([0,1,2,3].map(async()=>{while(q<cards.length){
+    const[a,k]=cards[q++];
+    const f=M&&M[k]?M[k][0]:await findOne(k,1);
+    if(f)a.firstChild.appendChild(media(f));
+    else{a.firstChild.innerHTML=`<div style="padding:8px;font-size:12px">no file found:<br>${k}-web/${k}1.jpg (or png, mp4...)</div>`;console.warn("missing featured file for",k)}
+  }}));
+}
+
+async function openP(i,fromPop){
+  const[k,label,desc]=P[i];
+  $("mt").textContent=label.toLowerCase();
+  $("desc").innerHTML=desc.split("\n\n").map(t=>`<p style="margin-bottom:10px">${t}</p>`).join("");
+  $("modal").classList.add("open");document.body.style.overflow="hidden";
+  $("modal").scrollTop=0;
+  if(!fromPop)history.pushState(null,"","#"+k);
+  $("stage").innerHTML="";$("thumbs").innerHTML="";
+  const l=await files(k);
+  if(!$("modal").classList.contains("open")||$("mt").textContent!==label.toLowerCase())return;
+  list=l;idx=0;
+  list.forEach((f,j)=>{const t=document.createElement("div");t.className="th";t.onclick=()=>show(j);
+    t.appendChild(media(f,"gray"));$("thumbs").appendChild(t)});
+  show(0);
+}
+function show(j){
+  if(!list.length)return;
+  idx=(j+list.length)%list.length;
+  $("stage").innerHTML="";
+  $("stage").appendChild(media(list[idx],"gray"));
+  [...$("thumbs").children].forEach((t,x)=>t.classList.toggle("on",x===idx));
+}
+function hideP(){$("modal").classList.remove("open");document.body.style.overflow="";$("stage").innerHTML=""}
+function closeP(){if(location.hash)history.back();else hideP()}
+addEventListener("popstate",()=>{
+  const hi=P.findIndex(p=>p[0]===location.hash.slice(1));
+  if(hi>=0)openP(hi,true);else hideP();
+});
+$("next").onclick=()=>show(idx+1);$("prev").onclick=()=>show(idx-1);$("close").onclick=closeP;
+const mb=document.querySelector(".main");
+const left=e=>{const r=mb.getBoundingClientRect();return e.clientX-r.left<r.width/2};
+mb.onclick=e=>show(left(e)?idx-1:idx+1);
+mb.onmousemove=e=>{mb.style.cursor=left(e)?"w-resize":"e-resize"};
+addEventListener("keydown",e=>{
+  if(!$("modal").classList.contains("open"))return;
+  if(e.key==="ArrowRight")show(idx+1);if(e.key==="ArrowLeft")show(idx-1);if(e.key==="Escape")closeP();
+});
+init();
+</script>
+</body>
+</html>
