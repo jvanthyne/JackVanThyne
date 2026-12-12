@@ -41,7 +41,7 @@ img,video{filter:grayscale(1)}
 </style>
 </head>
 <body>
-<header><span><a href="#" onclick="return false">works</a></span><span></span></header>
+<header><span><a href="index.html">back</a></span><span></span></header>
 <main id="grid"></main>
 
 <div id="modal">
@@ -51,7 +51,7 @@ img,video{filter:grayscale(1)}
 </div>
 
 <script>
-const P=[
+let P=[
 ["steampavilion","steampavilion","An experimental pavilion designed for my sophomore landscape studio final at UC Berkeley. The prompt was to design an elemental space; this one is an experience of fog and steam. Operable clerestory windows open to admit fog, while a wood stove generates steam within, making the pavilion a kind of sauna. The interior is built from reclaimed redwood, salvaged from free Craigslist listings around the Bay Area. I deconstructed a deck, a shed, and a fence, then processed the lumber on a budget table saw and planer. The process took far longer than expected, and the exterior siding was left unfinished because I moved to Copenhagen the next day. The pavilion stood as a temporary installation in the UC Berkeley Botanical Garden."],
 ["totgatipavilion","totgatipavilion","Built in two phases as a fictional representation of an album, The Digital Blue. The pavilion is a metaphor for the internet and was designed to make the visitor feel trapped while offering a new perspective. Visitors must crawl in, and once inside they have only a framed view of the sky. From the outside, occupants are perceived only as legs. Following the two phases of construction, a live performance of the album took place in the space. The pavilion is built entirely from reclaimed wood from a fence taken down in the Berkeley Hills."],
 ["cedchair","cedchair","First-place winner of the CED chair design competition. After roughly two months of model-making, the design settled on a modular form inspired by the forms of Sea Ranch, the housing community in Northern California, and by the brutalist materials and functions of the CED building, answering both halves of the prompt. The full-scale piece is held in the UC Berkeley College of Environmental Design library. It is built from vertically laminated plywood: each layer was cut individually on a 3-axis CNC, then laminated together. The four resulting pieces are free to be oriented in any position."],
@@ -110,7 +110,7 @@ const grid=$("grid");
 let list=[],idx=0;
 
 async function init(){
-  try{const r=await fetch("manifest.json");if(r.ok)M=await r.json()}catch(e){}
+  try{const r=await fetch("manifest.json",{cache:"no-store"});if(r.ok)M=await r.json()}catch(e){}
   const cards=P.map(([k,label],i)=>{
     const a=document.createElement("a");a.className="card";a.onclick=()=>openP(i);
     a.innerHTML=`<div class="sq"></div><div class="name">${label}</div>`;
